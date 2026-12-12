@@ -48,6 +48,8 @@ def get_current_user(request: Request) -> dict | None:
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     user = get_current_user(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
     return templates.TemplateResponse("index.html", {"request": request, "user": user})
 
 

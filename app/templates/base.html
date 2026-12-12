@@ -4,59 +4,305 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}TaskFlow | Keycloak Auth{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.6; }
-    nav { background: #1b365d; color: #fff; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-    nav .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.3px; }
-    nav .links { display: flex; gap: 1.2rem; align-items: center; }
-    nav a { color: #e2e8f0; text-decoration: none; font-size: 0.95rem; font-weight: 500; }
-    nav a:hover { color: #fff; text-decoration: underline; }
-    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-    .badge-admin { background: #dc2626; color: #fff; }
-    .badge-user { background: #2563eb; color: #fff; }
-    .badge-ok { background: #16a34a; color: #fff; }
-    .badge-pending { background: #d97706; color: #fff; }
-    .container { max-width: 960px; margin: 2rem auto; padding: 0 1.2rem; }
-    .card { background: #fff; border-radius: 10px; padding: 1.6rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(15,23,42,0.08); border: 1px solid #e2e8f0; }
-    h1 { font-size: 1.6rem; color: #1b365d; margin-bottom: 0.75rem; }
-    h2 { font-size: 1.2rem; color: #1e293b; margin-bottom: 0.75rem; }
-    .btn { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
-    .btn-primary { background: #1b365d; color: #fff; }
-    .btn-primary:hover { background: #2c5282; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-secondary:hover { background: #cbd5e1; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; }
-    th, td { text-align: left; padding: 0.7rem 0.8rem; border-bottom: 1px solid #e2e8f0; font-size: 0.94rem; }
-    th { background: #f8fafc; color: #334155; font-weight: 600; }
-    input[type="text"] { padding: 0.55rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 70%; font-size: 0.95rem; }
-    code { background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.88rem; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 400;
+      background: #F4F1EA;
+      color: #000000;
+      line-height: 1.6;
+    }
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: #18181B;
+      color: #FFFFFF;
+      border-right: 3px solid #000000;
+      padding: 1.5rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-brand {
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #27272A;
+    }
+    .sidebar-brand .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #FFD23F;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .sidebar-brand .sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: #A1A1AA;
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
+    }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .nav-link {
+      display: block;
+      padding: 0.65rem 0.9rem;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 2px solid transparent;
+      border-radius: 4px;
+    }
+    .nav-link:hover {
+      background: #27272A;
+      color: #FFD23F;
+    }
+    .nav-link.active {
+      background: #FFD23F;
+      color: #000000;
+      border: 2px solid #000000;
+      box-shadow: 3px 3px 0px #000000;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1.2rem;
+      border-top: 2px solid #27272A;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .user-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .user-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #FFFFFF;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .main-area {
+      flex: 1;
+      background: #F4F1EA;
+      padding: 2rem 2.5rem;
+      min-width: 0;
+    }
+    .page-header {
+      margin-bottom: 1.5rem;
+    }
+    .page-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.85rem;
+      color: #000000;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+    .page-header p {
+      font-size: 0.96rem;
+      color: #27272A;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 5px 5px 0px #000000;
+    }
+    .stat-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #3F3F46;
+      margin-bottom: 0.45rem;
+    }
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.55rem;
+      color: #000000;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0px #000000;
+    }
+    .badge-admin { background: #FF4D4D; color: #000000; }
+    .badge-user { background: #FFD23F; color: #000000; }
+    .badge-ok { background: #4ADE80; color: #000000; }
+    .badge-pending { background: #FFD23F; color: #000000; }
+    .card {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 5px 5px 0px #000000;
+    }
+    .card-danger-left {
+      border-left: 8px solid #FF4D4D;
+    }
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #000000;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.1rem;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 3px 3px 0px #000000;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #000000;
+    }
+    .btn-block { width: 100%; }
+    .btn-primary { background: #3B82F6; color: #FFFFFF; }
+    .btn-danger { background: #FF4D4D; color: #000000; }
+    .btn-secondary { background: #FFD23F; color: #000000; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.6rem;
+      background: #FFFFFF;
+      border: 2px solid #000000;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1.5px solid #000000;
+      font-size: 0.94rem;
+    }
+    th {
+      background: #E5E0D8;
+      color: #000000;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      border-bottom: 2px solid #000000;
+    }
+    td:first-child {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+    }
+    tbody tr:hover {
+      background: #FAF8F5;
+    }
+    input[type="text"] {
+      padding: 0.55rem 0.8rem;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      width: 70%;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      color: #000000;
+      box-shadow: 3px 3px 0px #000000;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      background: #FAF8F5;
+    }
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      background: #F4F1EA;
+      border: 1.5px solid #000000;
+      padding: 0.12rem 0.42rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #000000;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
   </style>
 </head>
 <body>
-  <nav>
-    <div class="brand">TaskFlow · Keycloak OIDC</div>
-    <div class="links">
-      <a href="/">Inicio</a>
-      {% if user %}
-        <a href="/dashboard">Panel Usuario</a>
-        <a href="/admin">Panel Admin</a>
-        <span>{{ user.username }}
-          {% for r in user.roles %}
-            <span class="badge {% if r == 'admin' %}badge-admin{% else %}badge-user{% endif %}">{{ r }}</span>
-          {% endfor %}
-        </span>
-        <a href="/logout" class="btn btn-danger" style="padding:0.35rem 0.8rem;">Cerrar sesión</a>
-      {% else %}
-        <a href="/login" class="btn btn-secondary" style="padding:0.35rem 0.8rem;">Iniciar sesión</a>
-      {% endif %}
-    </div>
-  </nav>
-  <div class="container">
-    {% block content %}{% endblock %}
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">TaskFlow</div>
+        <div class="sub">KEYCLOAK OIDC</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Inicio</a>
+        {% if user %}
+          <a href="/dashboard" class="nav-link {% if request.url.path == '/dashboard' %}active{% endif %}">Panel Usuario</a>
+          <a href="/admin" class="nav-link {% if request.url.path == '/admin' %}active{% endif %}">Panel Admin</a>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-footer">
+        {% if user %}
+          <div class="user-box">
+            <span class="user-name">{{ user.username }}</span>
+            {% if 'admin' in user.roles %}
+              <span class="badge badge-admin">ADMIN</span>
+            {% else %}
+              <span class="badge badge-user">USER</span>
+            {% endif %}
+          </div>
+          <a href="/logout" class="btn btn-danger btn-block">Cerrar sesión</a>
+        {% else %}
+          <a href="/login" class="btn btn-secondary btn-block">Iniciar sesión</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main-area">
+      {% block content %}{% endblock %}
+    </main>
   </div>
 </body>
 </html>
