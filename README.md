@@ -5,14 +5,16 @@ Aplicación web funcional de gestión de tareas desarrollada con **Python (FastA
 ## Tecnologías utilizadas
 
 - **Backend:** Python 3.12, FastAPI, Uvicorn, HTTPX, PyJWT (`RS256` con JWKS), ItsDangerous, Jinja2.
+- **Frontend:** Plantillas Jinja2 con diseño **Neo-Brutalism** (tipografías `Space Grotesk`, `IBM Plex Mono` e `Inter`, sidebar fijo y tarjetas de resumen).
 - **Servidor de Identidad (IAM):** Keycloak 26.0.7 (`start-dev --import-realm`).
 - **Contenedores:** Docker y Docker Compose.
 
 ## Funcionalidades implementadas
 
-- **Inicio y cierre de sesión con Keycloak:** redirección al login centralizado de Keycloak (`/login`), intercambio de código por tokens (`/callback`) y cierre de sesión único en la app y en Keycloak (`/logout`).
-- **Acceso exclusivo para usuarios autenticados (`/dashboard`):** muestra el perfil del usuario, los roles activos en su JWT (`user`, `admin`) y permite crear o actualizar tareas.
-- **Control de acceso basado en roles (`/admin`):** ruta exclusiva para usuarios con rol `admin` (permite eliminar tareas del sistema). Si un usuario con rol `user` intenta ingresar, recibe una página `403 Forbidden`.
+- **Inicio y cierre de sesión con Keycloak:** al abrir `/` sin sesión activa, la aplicación redirige automáticamente al login centralizado de Keycloak (`/login`), intercambia el código por tokens (`/callback`) y soporta cierre de sesión único en la app y en Keycloak (`/logout`).
+- **Dashboard con sidebar y rol único:** barra lateral fija con navegación, nombre del usuario autenticado y un único badge según su rol de mayor jerarquía (`ADMIN` o `USER`).
+- **Acceso exclusivo para usuarios autenticados (`/dashboard`):** muestra tarjetas de resumen (`TOTAL TAREAS`, `ROL ACTIVO`, `AUTENTICACIÓN`), permite crear nuevas tareas y alternar su estado (`Pendiente` / `Completada`).
+- **Control de acceso basado en roles (`/admin`):** ruta exclusiva para usuarios con rol `admin` (permite administrar y eliminar tareas del sistema). Si un usuario con rol `user` intenta ingresar, recibe una página `403 Forbidden`.
 
 ## Credenciales de prueba (precargadas en el Realm)
 
@@ -26,7 +28,7 @@ Aplicación web funcional de gestión de tareas desarrollada con **Python (FastA
 1. Clonar el repositorio y entrar a la carpeta del proyecto:
    ```bash
    git clone https://github.com/talos0412/taskflow-keycloak-auth.git
-   cd auth-keycloak-app
+   cd taskflow-keycloak-auth
    ```
 
 2. Construir e iniciar Keycloak y la aplicación web:
@@ -51,7 +53,7 @@ Aplicación web funcional de gestión de tareas desarrollada con **Python (FastA
 ## Capturas de pantalla
 
 ![Inicio de sesión en Keycloak](docs/screenshots/01-login-keycloak.png)
-*Pantalla de inicio de sesión centralizada de Keycloak al pulsar "Iniciar sesión".*
+*Pantalla de inicio de sesión centralizada de Keycloak al abrir `http://localhost:8000` sin sesión activa.*
 
 ![Panel de usuario autenticado](docs/screenshots/02-dashboard-user.png)
 *Panel `/dashboard` mostrando sesión activa, roles del JWT y gestión de tareas.*
