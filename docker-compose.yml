@@ -1,0 +1,38 @@
+﻿services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    container_name: keycloak-auth
+    command: start-dev --import-realm
+    ports:
+      - "8081:8080"
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_HOSTNAME_STRICT=false
+      - KC_HTTP_ENABLED=true
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /realms/distribuidas-realm HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;cat <&3 | grep -q 'distribuidas-realm'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web-app:
+    build:
+      context: ./app
+    container_name: taskflow-web
+    ports:
+      - "8000:8000"
+    environment:
+      - KEYCLOAK_PUBLIC_URL=http://localhost:8081
+      - KEYCLOAK_INTERNAL_URL=http://keycloak:8080
+      - KEYCLOAK_REALM=distribuidas-realm
+      - KEYCLOAK_CLIENT_ID=taskflow-app
+      - KEYCLOAK_CLIENT_SECRET=taskflow-secret-2026
+      - APP_BASE_URL=http://localhost:8000
+      - SESSION_SECRET=taskflow-distribuidas-session-2026
+    depends_on:
+      keycloak:
+        condition: service_healthy
+

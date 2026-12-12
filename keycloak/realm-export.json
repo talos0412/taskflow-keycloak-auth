@@ -1,0 +1,84 @@
+﻿{
+  "realm": "distribuidas-realm",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "user",
+        "description": "Usuario estándar autenticado"
+      },
+      {
+        "name": "admin",
+        "description": "Administrador del sistema con acceso total"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "taskflow-app",
+      "name": "TaskFlow Web App",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "taskflow-secret-2026",
+      "redirectUris": [
+        "http://localhost:8000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8000"
+      ],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8000/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Administrador",
+      "lastName": "TaskFlow",
+      "email": "admin@taskflow.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin",
+        "user"
+      ]
+    },
+    {
+      "username": "usuario",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Stalyn",
+      "lastName": "Landazuri",
+      "email": "usuario@taskflow.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "usuario123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "user"
+      ]
+    }
+  ]
+}

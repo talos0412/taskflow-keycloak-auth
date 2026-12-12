@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TaskFlow | Keycloak Auth{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.6; }
+    nav { background: #1b365d; color: #fff; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    nav .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.3px; }
+    nav .links { display: flex; gap: 1.2rem; align-items: center; }
+    nav a { color: #e2e8f0; text-decoration: none; font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: #fff; text-decoration: underline; }
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .badge-admin { background: #dc2626; color: #fff; }
+    .badge-user { background: #2563eb; color: #fff; }
+    .badge-ok { background: #16a34a; color: #fff; }
+    .badge-pending { background: #d97706; color: #fff; }
+    .container { max-width: 960px; margin: 2rem auto; padding: 0 1.2rem; }
+    .card { background: #fff; border-radius: 10px; padding: 1.6rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(15,23,42,0.08); border: 1px solid #e2e8f0; }
+    h1 { font-size: 1.6rem; color: #1b365d; margin-bottom: 0.75rem; }
+    h2 { font-size: 1.2rem; color: #1e293b; margin-bottom: 0.75rem; }
+    .btn { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+    .btn-primary { background: #1b365d; color: #fff; }
+    .btn-primary:hover { background: #2c5282; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; }
+    th, td { text-align: left; padding: 0.7rem 0.8rem; border-bottom: 1px solid #e2e8f0; font-size: 0.94rem; }
+    th { background: #f8fafc; color: #334155; font-weight: 600; }
+    input[type="text"] { padding: 0.55rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 70%; font-size: 0.95rem; }
+    code { background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.88rem; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">TaskFlow · Keycloak OIDC</div>
+    <div class="links">
+      <a href="/">Inicio</a>
+      {% if user %}
+        <a href="/dashboard">Panel Usuario</a>
+        <a href="/admin">Panel Admin</a>
+        <span>{{ user.username }}
+          {% for r in user.roles %}
+            <span class="badge {% if r == 'admin' %}badge-admin{% else %}badge-user{% endif %}">{{ r }}</span>
+          {% endfor %}
+        </span>
+        <a href="/logout" class="btn btn-danger" style="padding:0.35rem 0.8rem;">Cerrar sesión</a>
+      {% else %}
+        <a href="/login" class="btn btn-secondary" style="padding:0.35rem 0.8rem;">Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </nav>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

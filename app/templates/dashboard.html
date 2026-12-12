@@ -1,0 +1,47 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Panel de Usuario Autenticado</h1>
+  <p>Bienvenido, <strong>{{ user.name }}</strong> (<code>{{ user.email }}</code>). Esta sección es accesible únicamente con una sesión OIDC válida emitida por Keycloak.</p>
+  <p style="margin-top:0.5rem;">Roles activos en el JWT:
+    {% for r in user.roles %}
+      <span class="badge {% if r == 'admin' %}badge-admin{% else %}badge-user{% endif %}">{{ r }}</span>
+    {% endfor %}
+  </p>
+  <p style="margin-top:0.5rem; font-size:0.86rem; color:#475569;"><strong>Subject (sub):</strong> <code>{{ user.sub }}</code> · <strong>Issuer:</strong> <code>{{ user.iss }}</code></p>
+</div>
+
+<div class="card">
+  <h2>Crear nueva tarea</h2>
+  <form action="/tasks" method="post" style="display:flex; gap:0.6rem; align-items:center;">
+    <input type="text" name="title" placeholder="Escribe una nueva tarea..." required />
+    <button type="submit" class="btn btn-primary">Agregar tarea</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Lista de tareas del equipo</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Tarea</th><th>Creada por</th><th>Estado</th><th>Acción</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td>{{ t.title }}</td>
+        <td><code>{{ t.owner }}</code></td>
+        <td>
+          {% if t.done %}<span class="badge badge-ok">Completada</span>{% else %}<span class="badge badge-pending">Pendiente</span>{% endif %}
+        </td>
+        <td>
+          <form action="/tasks/{{ t.id }}/toggle" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-secondary" style="padding:0.3rem 0.7rem;">Cambiar estado</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

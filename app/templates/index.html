@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Gestión de Tareas con Autenticación Keycloak</h1>
+  <p style="margin-bottom:1rem;">Aplicación web en <strong>FastAPI</strong> protegida mediante <strong>Keycloak</strong> usando <strong>OAuth 2.0 (Authorization Code Flow)</strong>, <strong>OpenID Connect</strong> y verificación de <strong>JWT (RS256)</strong> con control de acceso basado en roles (RBAC).</p>
+  {% if user %}
+    <p style="margin-bottom:1rem;">Sesión iniciada como <strong>{{ user.name }}</strong> (<code>{{ user.username }}</code>).</p>
+    <a href="/dashboard" class="btn btn-primary">Ir al Panel de Usuario</a>
+    <a href="/admin" class="btn btn-secondary" style="margin-left:0.5rem;">Ir al Panel de Administrador</a>
+  {% else %}
+    <a href="/login" class="btn btn-primary">Iniciar sesión con Keycloak</a>
+  {% endif %}
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Credenciales de prueba</h2>
+    <p><strong>Administrador</strong> (roles: <code>admin</code>, <code>user</code>):</p>
+    <p style="margin-bottom:0.6rem;">Usuario: <code>admin</code> · Contraseña: <code>admin123</code></p>
+    <p><strong>Usuario estándar</strong> (rol: <code>user</code>):</p>
+    <p>Usuario: <code>usuario</code> · Contraseña: <code>usuario123</code></p>
+  </div>
+  <div class="card">
+    <h2>Rutas y Control de Roles</h2>
+    <ul style="padding-left:1.2rem;">
+      <li><code>/</code>: Página pública informativa.</li>
+      <li><code>/dashboard</code>: Exclusivo para usuarios autenticados (<code>user</code> o <code>admin</code>).</li>
+      <li><code>/admin</code>: Exclusivo para rol <code>admin</code> (devuelve <code>403 Forbidden</code> a usuarios sin rol admin).</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
